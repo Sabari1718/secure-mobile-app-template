@@ -1,0 +1,35 @@
+services:
+  # Secure Location Verification REST API Web Service
+  - type: web
+    name: secure-location-api
+    runtime: node
+    plan: starter # Note: Persistent Disks on Render require a Starter plan or higher
+    region: oregon # Choose: oregon, frankfurt, ohio, singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /var/data/secure_location.db
+      - key: ADMIN_API_KEY
+        generateValue: true # Render automatically generates a cryptographically secure key
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: DEFAULT_RADIUS_METERS
+        value: "200"
+      - key: TEMP_ACCESS_DURATION_MINUTES
+        value: "60"
+      - key: SESSION_VALIDITY_MINUTES
+        value: "60"
+      - key: ALLOWED_APP_IDS
+        value: "SECURE_APP,SECURE_BANKING_APP_V1,SECURE_WEB_PORTAL"
+    disk:
+      name: secure-location-data
+      mountPath: /var/data
+      sizeGB: 1
