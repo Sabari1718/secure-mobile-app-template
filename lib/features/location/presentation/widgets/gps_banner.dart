@@ -52,7 +52,7 @@ class GpsBanner extends StatelessWidget {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Banking security regulations require active location services to ensure secure transaction boundaries and prevent fraudulent access.',
+                      'Security regulations require active location services to ensure secure operational boundaries and prevent fraudulent access.',
                       style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,

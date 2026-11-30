@@ -83,7 +83,7 @@ class LocationScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Regulatory banking policies require authenticated GPS location telemetry to ensure access is initiated from authorized operational zones.',
+                  'Security policies require authenticated GPS location telemetry to ensure access is initiated from authorized operational zones.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,

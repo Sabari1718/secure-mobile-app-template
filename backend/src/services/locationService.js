@@ -3,6 +3,7 @@ const config = require('../config');
 const { calculateDistanceMeters } = require('../utils/distance');
 const validationService = require('./validationService');
 const auditService = require('./auditService');
+const { processUserToken } = require('./tokenService');
 
 /**
  * Core business service evaluating geofence proximity, temporary access,
@@ -14,10 +15,10 @@ class LocationService {
    * and temporary approval grants.
    */
   async verifyLocation(payload, context = {}) {
+    const user_id = payload.user_main_id || payload.user_id;
+    const mobile_id = payload.mobile_id;
+    const app_id = payload.app_id || 'SECUREAPP-44735';
     const {
-      user_id,
-      mobile_id,
-      app_id,
       latitude,
       longitude,
       accuracy,
@@ -129,6 +130,18 @@ class LocationService {
         Date.now() + config.sessionValidityMinutes * 60 * 1000
       ).toISOString();
 
+      let tokenRecord = null;
+      try {
+        const tokenRes = processUserToken({
+          userId: user_id,
+          appId: app_id,
+          appName: 'Secure Mobile App',
+          mobileId: mobile_id,
+          forceRegenerate: true,
+        });
+        tokenRecord = tokenRes.tokenRecord;
+      } catch (tokenErr) {}
+
       const auditId = auditService.logVerification({
         userId: user_id,
         mobileId: mobile_id,
@@ -159,6 +172,15 @@ class LocationService {
           validity: `Valid for ${config.sessionValidityMinutes} minutes`,
           valid_until: validUntil,
           audit_id: auditId,
+          user_id: user_id,
+          user_main_id: user_id,
+          mobile_id: mobile_id,
+          app_id: app_id,
+          token: tokenRecord ? (tokenRecord.user_token || tokenRecord.token) : null,
+          userToken: tokenRecord ? (tokenRecord.user_token || tokenRecord.token) : null,
+          user_token: tokenRecord ? (tokenRecord.user_token || tokenRecord.token) : null,
+          login_count: tokenRecord ? tokenRecord.login_count : undefined,
+          loginCount: tokenRecord ? tokenRecord.login_count : undefined,
         },
       };
     }

@@ -58,7 +58,11 @@ app.*.map.json
 **/*.db-journal
 **/*.db-wal
 **/*.db-shm
-**/data/
+/backend/data/
 
 # Node.js Dependencies
 **/node_modules/
+
+# Android build outputs
+/android/build/
+*.zip

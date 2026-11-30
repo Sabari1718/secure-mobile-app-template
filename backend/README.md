@@ -121,6 +121,8 @@ curl https://<your-service-name>.onrender.com/health
 ```
 
 #### 2. Verify Client Location Verification (In-Perimeter)
+
+**Via POST (JSON Body):**
 ```bash
 curl -X POST https://<your-service-name>.onrender.com/api/location/verify \
   -H "Content-Type: application/json" \
@@ -134,6 +136,13 @@ curl -X POST https://<your-service-name>.onrender.com/api/location/verify \
     "timestamp": "2026-11-27T00:10:00.000Z"
   }'
 ```
+
+**Via GET (Browser URL / Query Parameters):**
+```bash
+curl "https://<your-service-name>.onrender.com/api/location/verify?user_id=USER001&mobile_id=REGISTERED_DEVICE_ID&app_id=SECURE_APP&latitude=11.0168&longitude=76.9558"
+```
+Or paste directly in your browser:
+`http://localhost:3000/api/location/verify?user_id=USER001&mobile_id=REGISTERED_DEVICE_ID&app_id=SECURE_APP&latitude=11.0168&longitude=76.9558`
 **Expected Response (`200 OK`)**:
 ```json
 {

@@ -102,7 +102,7 @@ class CoordinatesCard extends StatelessWidget {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'Bypassing cached data for banking audit',
+                      'Bypassing cached data for security audit',
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 11,

@@ -221,8 +221,8 @@ async function runTests() {
   });
 
   await test('9. Temporary Location Access with 60-minute expiry (Authorized Admin)', async () => {
-    const remoteLat = 13.0827;
-    const remoteLon = 80.2707;
+    const remoteLat = 15.3173;
+    const remoteLon = 75.7139;
 
     // Step A: Grant 60-minute temporary pass with valid Admin API Key
     const grantRes = await post(

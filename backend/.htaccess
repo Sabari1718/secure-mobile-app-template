@@ -1,0 +1,16 @@
+# ==============================================================================
+# SECURE MOBILE APP - APACHE REVERSE PROXY CONFIGURATION
+# ==============================================================================
+# Forwards all incoming web requests to the Node.js backend running on port 3000
+
+RewriteEngine On
+
+# Allow direct static files if they exist
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Proxy all other requests to Node.js backend
+RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]
+
+# Preserve host header for proper CORS and absolute URL generation
+RequestHeader set X-Forwarded-Proto "https" env=HTTPS

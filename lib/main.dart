@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/constants/app_colors.dart';
-import 'features/location/presentation/screens/location_screen.dart';
+import 'core/services/device_info_service.dart';
+import 'features/auth/presentation/screens/location_onboarding_screen.dart';
+import 'features/auth/presentation/widgets/network_perimeter_guard.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Pre-cache hardware device identifier asynchronously
+  DeviceInfoService.getDeviceIdentifier().ignore();
 
   // Set system UI overlay style to complement banking dark theme
   SystemChrome.setSystemUIOverlayStyle(
@@ -30,7 +35,7 @@ class SecureApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Secure Mobile App',
+      title: 'Secure Mobile APP Template',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
       theme: ThemeData.dark().copyWith(
@@ -46,7 +51,10 @@ class SecureApp extends StatelessWidget {
           elevation: 0,
         ),
       ),
-      home: const LocationScreen(),
+      builder: (context, child) {
+        return NetworkPerimeterGuard(child: child ?? const SizedBox.shrink());
+      },
+      home: const LocationOnboardingScreen(),
     );
   }
 }

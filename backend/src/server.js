@@ -1,3 +1,5 @@
+const path = require('node:path');
+const fs = require('node:fs');
 const express = require('express');
 const cors = require('cors');
 const config = require('./config');
@@ -32,7 +34,7 @@ const corsOrigins =
 app.use(
   cors({
     origin: corsOrigins,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
       'Authorization',
@@ -82,8 +84,42 @@ app.get('/health', (req, res) => {
   });
 });
 
+// IP Perimeter Verification & Diagnostics
+const { ipWhitelistMiddleware, getClientIp, isAuthorizedIp } = require('./middleware/ipWhitelistMiddleware');
+
+app.get('/api/network/ip-check', (req, res) => {
+  const clientIp = getClientIp(req);
+  res.json({
+    success: true,
+    client_ip: clientIp,
+    is_authorized: isAuthorizedIp(clientIp),
+    authorized_ip: '192.168.0.114',
+  });
+});
+
+// Enforce Corporate IP Perimeter Middleware
+app.use(ipWhitelistMiddleware);
+
 // Mount Location Routes
 app.use('/api/location', locationRoutes);
+
+// Mount Automated Token Generation, Inbound Login, Webhook & Manual Resend Routes
+const loginWebhookRoutes = require('./routes/loginWebhookRoutes');
+app.use('/api', loginWebhookRoutes);
+
+// Mount User Token Management Routes (supports GET, POST, PUT, PATCH, DELETE)
+const tokenRoutes = require('./routes/tokenRoutes');
+app.use('/api/token', tokenRoutes);
+app.use('/api/auth/token', tokenRoutes);
+
+// Serve Frontend Web Portal Application
+const frontendPath = path.resolve(__dirname, '..', '..', 'frontend');
+if (fs.existsSync(frontendPath)) {
+  app.use(express.static(frontendPath));
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+  });
+}
 
 // 404 Handler
 app.use((req, res) => {
@@ -106,6 +142,8 @@ app.use((err, req, res, _next) => {
 
 // Start Server listening on 0.0.0.0 and process.env.PORT
 if (require.main === module) {
+  const { startRetryWorker } = require('./workers/retryWorker');
+
   app.listen(config.port, config.host, () => {
     console.log('====================================================');
     console.log('   SECURE LOCATION VERIFICATION REST API GATEWAY   ');
@@ -116,6 +154,9 @@ if (require.main === module) {
     console.log(` Health Check     : /health`);
     console.log(` Admin Auth       : ${config.adminApiKey ? 'ACTIVE (Configured)' : 'DEV FALLBACK / UNSET'}`);
     console.log('====================================================');
+
+    // Start background webhook delivery retry worker
+    startRetryWorker();
   });
 }
 
